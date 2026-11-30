@@ -86,6 +86,8 @@ pass on Node.js 24.22.1. Run `npm run lint && npm run type-check && npm run buil
 before deploying. The tests run the compiled server and exercise successful and
 error responses, CORS error handling, and the rate limit.
 
+See [dependency maintenance and audit evidence](docs/DEPENDENCY_MAINTENANCE.md) for the compatible toolchain, held upgrades and reproducible audit procedure.
+
 ## Configuration
 
 | Setting | Current behavior |
