@@ -39,3 +39,7 @@ unsupported toolchain downgrades as a substitute for review.
 A dependency change must pass the ordinary lint, type-check, build, compiled
 HTTP regression and SDK evidence integration CI. Compare version and service
 metadata separately from cryptographic evidence status.
+
+## 30 November first audit observation
+
+[Run 46344700203](https://github.com/veritaschain/vcp-explorer-api/actions/runs/46344700203) completed the audit snapshot successfully. Full and production-only npm audits both returned zero findings at that moment; registry metadata still returned picomatch 4.0.7, parser/plugin 8.74.0 with TypeScript peer range `>=4.8.4 <6.1.0`, and latest Node types 26.6.11. The previously tracked picomatch advisory is not established as fixed by a zero-count feed response. Keep the tracking issue open until the upstream status is independently reconciled. [Raw artifact 15343488066](https://github.com/veritaschain/vcp-explorer-api/actions/runs/46344700203/artifacts/15343488066) is retained for 30 days. The original report's `git_commit` recorded GitHub's event SHA `ab3677e9d639b85f9bc74bc5a08c2d5dda6859a2`, not a direct Git HEAD observation; do not relabel or rewrite that historical artifact. The follow-up recorder derives actual HEAD using Git and validates the separately supplied expected checkout, retaining the event SHA as a distinct field.
