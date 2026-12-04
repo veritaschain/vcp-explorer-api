@@ -95,7 +95,7 @@ See [dependency maintenance and audit evidence](docs/DEPENDENCY_MAINTENANCE.md) 
 | `PORT` | Read from the process environment; defaults to `3001` |
 | Environment files | No `dotenv` loader; `.env` / `.env.local` are not loaded automatically |
 | CORS | Allowlist in [src/index.ts](src/index.ts): `https://veritaschain.org`, `https://explorer.veritaschain.org`, `http://localhost:3000`, `http://localhost:5173`; requests without an Origin header are also allowed |
-| Rate limit | 60 requests per minute per IP on `/v1/`; standard rate-limit headers enabled, legacy `X-RateLimit-*` headers disabled |
+| Rate limit | 60 requests per minute per IPv4 address or native IPv6 /56 subnet on `/v1/`; standard rate-limit headers enabled, legacy `X-RateLimit-*` headers disabled |
 | Authentication | No authentication middleware is implemented |
 | Storage | In-memory mock data in `src/data/`; no database configuration |
 | Optional evidence demo | Explicit local `VCP_EVIDENCE_BUNDLE`, `VCP_EVIDENCE_TRUST`, and `VCP_EVIDENCE_SDK_MODULE`; see [configuration](docs/EVIDENCE_DEMO.md) |
