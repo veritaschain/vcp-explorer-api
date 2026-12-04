@@ -102,6 +102,9 @@ GET /v1/events
 | `limit` | Integer | No | Positive decimal safe integer; capped at 500, default: 50 | `100` |
 | `offset` | Integer | No | Pagination offset (default: 0) | `50` |
 
+Event and trace UUID lookups accept uppercase, lowercase, or mixed-case hex
+digits. Returned event and trace identifiers use the stored fixture spelling.
+
 All supplied filters must be non-empty, single-valued query parameters; duplicate,
 array-form or nested-object forms receive `400 invalid_parameter` without querying
 the data source. Unknown `event_type` receives `400 invalid_event_type`.
@@ -115,9 +118,9 @@ fractional digits. Seconds are limited to 00–59 (no leap seconds); invalid
 calendar dates and reversed time windows return `400 invalid_parameter` before
 data access. Bounds are **inclusive**, normalized with exact nanosecond integer
 arithmetic, and compared against the original event-summary timestamp strings.
-The strings are neither rounded nor rewritten. This does **not** establish
-clock accuracy, consistency with unrelated mock detail `timestamp_int`
-fields, authenticity of recorded events or VCP conformance.
+For events with bundled details, the header and summary share the same instant,
+and `timestamp_int` is its Unix nanosecond value as a decimal string. These
+synthetic timestamps do not establish clock accuracy, authenticity or VCP conformance.
 
 **Legacy fixture response codes:**
 
@@ -208,7 +211,7 @@ GET /v1/events/:id
   "header": {
     "event_id": "01934e3a-7b2c-7f93-8f2a-1234567890ab",
     "trace_id": "01934e3a-6a1b-7c82-9d1b-0987654321dc",
-    "timestamp_int": "1732453325123456789",
+    "timestamp_int": "1763992925123456789",
     "timestamp_iso": "2025-11-24T14:02:05.123456789Z",
     "event_type": "ORD",
     "event_type_code": 2,
@@ -396,7 +399,7 @@ GET /v1/events/:id/certificate
   "header": {
     "event_id": "01934e3a-7b2c-7f93-8f2a-1234567890ab",
     "trace_id": "01934e3a-6a1b-7c82-9d1b-0987654321dc",
-    "timestamp_int": "1732453325123456789",
+    "timestamp_int": "1763992925123456789",
     "timestamp_iso": "2025-11-24T14:02:05.123456789Z",
     "event_type": "ORD",
     "event_type_code": 2,
@@ -490,14 +493,17 @@ Returns a list of mock/demo organisations from `src/data/entities.ts`. These are
 
 ```http
 GET /health
+GET /v1/health
 ```
+
+Both health routes and the root metadata endpoint report the API package version.
 
 **Response:**
 ```json
 {
   "status": "ok",
   "timestamp": "2025-11-24T14:30:00.000Z",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "service": "VCP Explorer API"
 }
 ```
@@ -583,7 +589,7 @@ GET /v1/events/01934e3a-0000-7000-8000-000000000000/proof
 - **Development**: `http://localhost:3000`, `http://localhost:5173`
 
 ### Rate Limits
-- **Default**: 60 requests per minute per IP
+- **Default**: 60 requests per minute per IPv4 address or native IPv6 /56 subnet (express-rate-limit 8.x, explicitly configured). Clients in the same /56 share the quota; different /56 subnets have separate quotas. This is a reference API policy, not a claim about the deployed host. See [dependency maintenance](docs/DEPENDENCY_MAINTENANCE.md).
 - **Headers**: 
   - `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`: Standard rate-limit metadata
   - Legacy `X-RateLimit-*` headers are disabled; inspect the runtime response before interpreting reset values.

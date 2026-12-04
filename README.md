@@ -86,6 +86,8 @@ pass on Node.js 24.22.1. Run `npm run lint && npm run type-check && npm run buil
 before deploying. The tests run the compiled server and exercise successful and
 error responses, CORS error handling, and the rate limit.
 
+See [dependency maintenance and audit evidence](docs/DEPENDENCY_MAINTENANCE.md) for the compatible toolchain, held upgrades and reproducible audit procedure.
+
 ## Configuration
 
 | Setting | Current behavior |
@@ -93,7 +95,7 @@ error responses, CORS error handling, and the rate limit.
 | `PORT` | Read from the process environment; defaults to `3001` |
 | Environment files | No `dotenv` loader; `.env` / `.env.local` are not loaded automatically |
 | CORS | Allowlist in [src/index.ts](src/index.ts): `https://veritaschain.org`, `https://explorer.veritaschain.org`, `http://localhost:3000`, `http://localhost:5173`; requests without an Origin header are also allowed |
-| Rate limit | 60 requests per minute per IP on `/v1/`; standard rate-limit headers enabled, legacy `X-RateLimit-*` headers disabled |
+| Rate limit | 60 requests per minute per IPv4 address or native IPv6 /56 subnet on `/v1/`; standard rate-limit headers enabled, legacy `X-RateLimit-*` headers disabled |
 | Authentication | No authentication middleware is implemented |
 | Storage | In-memory mock data in `src/data/`; no database configuration |
 | Optional evidence demo | Explicit local `VCP_EVIDENCE_BUNDLE`, `VCP_EVIDENCE_TRUST`, and `VCP_EVIDENCE_SDK_MODULE`; see [configuration](docs/EVIDENCE_DEMO.md) |
@@ -115,10 +117,10 @@ prefix where applicable.
 | Endpoint | Response / behavior |
 |----------|---------------------|
 | `/` | Service metadata and a partial endpoint listing |
-| `/health`, `/v1/health` | Health status, timestamp, and service metadata. The versioned route accepts clients configured with the OpenAPI base URL and follows the usual `/v1` rate limit. |
+| `/health`, `/v1/health` | Health status, timestamp, and API package version. The versioned route accepts clients configured with the OpenAPI base URL and follows the usual `/v1` rate limit. |
 | `/v1/system/status` | Mock event totals, node count, tier, and last-anchor metadata |
 | `/v1/events` | Filtered event summaries as `{ events, query, total }` |
-| `/v1/events/recent` | Recent sample summaries as `{ events }`; default limit 10, capped at 100 |
+| `/v1/events/recent` | Newest sample summaries first, by event timestamp, as `{ events }`; default limit 10, capped at 100 |
 | `/v1/events/:id` | Event detail with `header`, `payload`, and `security` |
 | `/v1/events/:id/proof` | Stored Merkle-proof fixture and anchor metadata |
 | `/v1/events/:id/certificate` | JSON assembled from event details and a proof fixture |
@@ -184,10 +186,6 @@ existing `500 internal_error` behavior.
 client integration examples. Some descriptions are ahead of the server:
 
 - `event_type_code` is not parsed as a search filter; use `event_type`.
-- Missing proofs return `404`; the documented `422 proof_not_available`
-  response is not implemented. Implemented search validation is listed above.
-- `/` and `/health` currently hard-code `version: "1.0.0"`, whereas the
-  package version is `1.1.0`.
 - There is no `POST /verify`, `/chain/:trace_id`, PDF certificate export,
   or WebSocket stream. The optional read-only `/v1/evidence-demo` routes are a
   separate SDK verification demonstration, not implementations of those interfaces.
