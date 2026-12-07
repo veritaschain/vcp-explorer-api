@@ -589,7 +589,7 @@ GET /v1/events/01934e3a-0000-7000-8000-000000000000/proof
 - **Development**: `http://localhost:3000`, `http://localhost:5173`
 
 ### Rate Limits
-- **Default**: 60 requests per minute per IP (current express-rate-limit 7.x implementation). The proposed v8 update changes IPv6 quota grouping unless explicitly configured; see [dependency maintenance](docs/DEPENDENCY_MAINTENANCE.md) for the pending compatibility decision.
+- **Default**: 60 requests per minute per IPv4 address or native IPv6 /56 subnet (express-rate-limit 8.x, explicitly configured). Clients in the same /56 share the quota; different /56 subnets have separate quotas. This is a reference API policy, not a claim about the deployed host. See [dependency maintenance](docs/DEPENDENCY_MAINTENANCE.md).
 - **Headers**: 
   - `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`: Standard rate-limit metadata
   - Legacy `X-RateLimit-*` headers are disabled; inspect the runtime response before interpreting reset values.
